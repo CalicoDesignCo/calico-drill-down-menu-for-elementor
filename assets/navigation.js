@@ -61,6 +61,21 @@
     logoOwners.set(image,shell);
     const original = {image:capture(image),sources:sources.map(capture)};
     image.dataset.cdnLogoOriginal = JSON.stringify(original);
+    // Restore individual inline properties without replacing Elementor's other sizing.
+    const originalStyle = document.createElement('span').style;
+    originalStyle.cssText = original.image.style || '';
+    const sizing = new Set();
+    function size(property, value) {
+      if (value && CSS.supports(property, value)) {
+        image.style.setProperty(property, value, 'important'); sizing.add(property);
+      } else if (sizing.has(property)) {
+        const saved = originalStyle.getPropertyValue(property);
+        if (saved) image.style.setProperty(property, saved, originalStyle.getPropertyPriority(property));
+        else image.style.removeProperty(property);
+        sizing.delete(property);
+        if (!image.style.length && original.image.style === null) image.removeAttribute('style');
+      }
+    }
     return {image, update(scrolled) {
       const css = getComputedStyle(shell), phase = scrolled && shell.dataset.shrink === 'yes' ? 'after' : 'before';
       const url = scrolled ? shell.dataset.logoAfter || shell.dataset.logoBefore : shell.dataset.logoBefore;
@@ -68,9 +83,8 @@
         apply(image,{src:url,srcset:null,sizes:null});
         sources.forEach(s => { s.removeAttribute('srcset'); s.removeAttribute('sizes'); });
       } else { apply(image,Object.fromEntries(['src','srcset','sizes'].map(a => [a,original.image[a]]))); sources.forEach((s,i) => apply(s,original.sources[i])); }
-      image.style.width = css.getPropertyValue('--cdn-logo-width-'+phase).trim();
-      image.style.maxHeight = css.getPropertyValue('--cdn-logo-height-'+phase).trim();
-      image.style.height = 'auto'; image.style.maxWidth = '100%'; image.style.objectFit = 'contain';
+      size('width', css.getPropertyValue('--cdn-external-logo-width-'+phase).trim());
+      size('max-height', css.getPropertyValue('--cdn-external-logo-height-'+phase).trim());
     }, destroy() { apply(image,original.image); sources.forEach((s,i) => apply(s,original.sources[i])); delete image.dataset.cdnLogoOriginal; logoOwners.delete(image); }};
   }
   function headerCanRun(shell, target) {
