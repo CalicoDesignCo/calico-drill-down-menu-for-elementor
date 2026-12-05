@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+require_once __DIR__ . '/class-cdn-nav-presets.php';
 class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
     public function get_name() { return 'calico-drilldown-navigation'; }
     public function get_title() { return esc_html__( 'Calico Drill Down Menu for Elementor', 'calico-drilldown-navigation' ); }
@@ -9,6 +10,10 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
     public function get_script_depends() { return array( 'calico-drilldown-navigation' ); }
     public function get_style_depends() { return array( 'calico-drilldown-navigation' ); }
     protected function register_controls() {
+        $this->start_controls_section( 'design_presets', array( 'label' => 'Design presets' ) );
+        $this->add_control( 'design_preset', array( 'label' => 'Preset design', 'type' => \Elementor\Controls_Manager::SELECT, 'default' => '', 'options' => array( '' => 'Custom / keep current', 'transparent' => 'Transparent header', 'normal' => 'Normal header', 'vertical' => 'Vertical mobile menu' ), 'render_type' => 'template', 'description' => 'Applies layout and styling once. Your menu, logos, button links and contact details stay unchanged. Continue editing any style afterwards. Vertical mobile menu is designed for an Elementor full-screen popup; set the popup background and entrance animation in Elementor.' ) );
+        $this->add_control( 'preset_layout', array( 'type' => \Elementor\Controls_Manager::HIDDEN, 'default' => '' ) );
+        $this->end_controls_section();
         $menus = array(); $items = array();
         foreach ( wp_get_nav_menus() as $menu ) {
             $menus[ $menu->term_id ] = $menu->name;
@@ -50,6 +55,22 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
         $this->add_control( 'logo_after', array( 'label' => 'Logo after scroll', 'type' => \Elementor\Controls_Manager::MEDIA, 'condition' => $header_condition, 'description' => 'Optional light/dark variant. Inside the widget, one supplied logo serves both states. For an existing logo, an empty Before field preserves its original image; an empty After field keeps the Before image.' ) );
         $this->add_control( 'logo_url', array( 'label' => 'Logo link (inside widget only)', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => '', 'placeholder' => 'https://example.com/', 'condition' => $header_condition, 'description' => 'Leave blank to link to the site homepage.' ) );
         $this->add_control( 'logo_label', array( 'label' => 'Logo accessible label (inside widget only)', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Home', 'condition' => $header_condition ) );
+        $this->end_controls_section();
+        $this->start_controls_section( 'header_actions', array( 'label' => 'Button, popup & contact' ) );
+        $this->add_control( 'cta_enabled', array( 'label' => 'Show button', 'type' => \Elementor\Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => '' ) );
+        $this->add_control( 'cta_label', array( 'label' => 'Button text', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Order online' ) );
+        $this->add_control( 'cta_link', array( 'label' => 'Button link', 'type' => \Elementor\Controls_Manager::URL, 'dynamic' => array( 'active' => true ) ) );
+        $this->add_control( 'cta_mobile', array( 'label' => 'Show button on mobile', 'type' => \Elementor\Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => 'yes' ) );
+        $this->add_control( 'popup_link_enabled', array( 'label' => 'Show separate popup icon', 'type' => \Elementor\Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => '', 'description' => 'Choose an Elementor Popup dynamic link below. The icon replaces the built-in mobile toggle when a popup link is supplied.' ) );
+        $this->add_control( 'popup_link', array( 'label' => 'Popup link', 'type' => \Elementor\Controls_Manager::URL, 'dynamic' => array( 'active' => true ) ) );
+        $this->add_control( 'popup_label', array( 'label' => 'Popup icon accessible label', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Open menu' ) );
+        $this->add_control( 'phone_text', array( 'label' => 'Phone / contact text', 'type' => \Elementor\Controls_Manager::TEXT ) );
+        $this->add_control( 'phone_link', array( 'label' => 'Phone / contact link', 'type' => \Elementor\Controls_Manager::URL ) );
+        $socials = new \Elementor\Repeater();
+        $socials->add_control( 'label', array( 'label' => 'Accessible label', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Social profile' ) );
+        $socials->add_control( 'icon', array( 'label' => 'Icon', 'type' => \Elementor\Controls_Manager::ICONS ) );
+        $socials->add_control( 'link', array( 'label' => 'Link', 'type' => \Elementor\Controls_Manager::URL ) );
+        $this->add_control( 'social_links', array( 'label' => 'Social links', 'type' => \Elementor\Controls_Manager::REPEATER, 'fields' => $socials->get_controls(), 'title_field' => '{{{ label }}}' ) );
         $this->end_controls_section();
         $this->start_controls_section( 'icons', array( 'label' => 'Link icons & images' ) );
         $repeater = new \Elementor\Repeater();
@@ -109,15 +130,25 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
         $this->end_controls_tabs();
         $this->end_controls_section();
         $this->start_controls_section( 'header_style', array( 'label' => 'Header bar & logo sizes', 'tab' => \Elementor\Controls_Manager::TAB_STYLE, 'condition' => $header_condition ) );
+        $this->add_control( 'header_fill_viewport', array( 'label' => 'Fill screen height', 'type' => \Elementor\Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => '', 'description' => 'For a full-screen popup layout. Content can grow taller and scroll normally.' ) );
+        $this->add_responsive_control( 'header_max_width', array( 'label' => 'Header content maximum width', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 300, 'max' => 2400 ) ), 'selectors' => array( '{{WRAPPER}} .cdn-header-bar' => 'max-width: {{SIZE}}px; margin-inline: auto;' ) ) );
         $this->add_control( 'header_bg_before', array( 'label' => 'Background before scroll', 'type' => \Elementor\Controls_Manager::COLOR, 'default' => '#FFFFFF', 'condition' => array( 'header_transparent' => '' ), 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-header-bg-before: {{VALUE}};' ) ) );
         $this->add_control( 'header_bg_after', array( 'label' => 'Background after scroll', 'type' => \Elementor\Controls_Manager::COLOR, 'default' => '#FFFFFF', 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-header-bg-after: {{VALUE}};' ) ) );
         foreach ( array( 'before' => array( 'Before scroll', 96, 16, 180, 80 ), 'after' => array( 'After scroll', 64, 8, 120, 48 ) ) as $phase => $values ) {
             $this->add_responsive_control( 'header_height_' . $phase, array( 'label' => $values[0] . ' minimum bar height', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 0, 'max' => 400 ) ), 'default' => array( 'size' => $values[1], 'unit' => 'px' ), 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-header-height-' . $phase . ': {{SIZE}}px;' ) ) );
-            $this->add_responsive_control( 'header_padding_' . $phase, array( 'label' => $values[0] . ' bar padding', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'size_units' => array( 'px' ), 'default' => array( 'top' => $values[2], 'right' => 24, 'bottom' => $values[2], 'left' => 24, 'unit' => 'px', 'isLinked' => false ), 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-header-padding-' . $phase . ': {{TOP}}px {{RIGHT}}px {{BOTTOM}}px {{LEFT}}px;' ) ) );
+            $this->add_responsive_control( 'header_padding_' . $phase, array( 'label' => $values[0] . ' bar padding', 'type' => \Elementor\Controls_Manager::DIMENSIONS, 'size_units' => array( 'px', '%' ), 'default' => array( 'top' => $values[2], 'right' => 24, 'bottom' => $values[2], 'left' => 24, 'unit' => 'px', 'isLinked' => false ), 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-header-padding-' . $phase . ': {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ) ) );
             $this->add_responsive_control( 'logo_width_' . $phase, array( 'label' => $values[0] . ' logo width', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 20, 'max' => 600 ) ), 'default' => array( 'size' => $values[3], 'unit' => 'px' ), 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-logo-width-' . $phase . ': {{SIZE}}px;' ) ) );
             $this->add_responsive_control( 'logo_height_' . $phase, array( 'label' => $values[0] . ' logo maximum height', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'min' => 10, 'max' => 300 ) ), 'default' => array( 'size' => $values[4], 'unit' => 'px' ), 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-logo-height-' . $phase . ': {{SIZE}}px;' ) ) );
         }
         $this->add_control( 'header_duration', array( 'label' => 'Header transition (ms)', 'type' => \Elementor\Controls_Manager::NUMBER, 'default' => 250, 'min' => 0, 'max' => 1500, 'selectors' => array( '{{WRAPPER}} .cdn-header-shell' => '--cdn-header-duration: {{VALUE}}ms;' ) ) );
+        $this->end_controls_section();
+        $this->start_controls_section( 'action_style', array( 'label' => 'Button & contact styles', 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
+        $this->add_group_control( \Elementor\Group_Control_Typography::get_type(), array( 'name' => 'cta_type', 'selector' => '{{WRAPPER}} .cdn-cta' ) );
+        $this->dimensions( 'cta_padding', 'Button padding', '{{WRAPPER}} .cdn-cta', 'padding' );
+        $this->add_responsive_control( 'cta_radius', array( 'label' => 'Button corner radius', 'type' => \Elementor\Controls_Manager::SLIDER, 'range' => array( 'px' => array( 'max' => 100 ) ), 'selectors' => array( '{{WRAPPER}} .cdn-cta' => 'border-radius: {{SIZE}}px;' ) ) );
+        foreach ( array( 'cta_text_color' => array( 'Button text', '.cdn-cta', 'color' ), 'cta_background' => array( 'Button background', '.cdn-cta', 'background-color' ), 'cta_hover_text_color' => array( 'Button hover text', '.cdn-cta:is(:hover,:focus-visible)', 'color' ), 'cta_hover_background' => array( 'Button hover background', '.cdn-cta:is(:hover,:focus-visible)', 'background-color' ), 'popup_icon_color' => array( 'Popup icon color', '.cdn-popup-link', 'color' ), 'phone_color' => array( 'Phone color', '.cdn-phone', 'color' ), 'social_color' => array( 'Social icon color', '.cdn-socials a', 'color' ) ) as $key => $config ) {
+            $this->add_control( $key, array( 'label' => $config[0], 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} ' . $config[1] => $config[2] . ': {{VALUE}};' ) ) );
+        }
         $this->end_controls_section();
         $this->start_controls_section( 'icon_style', array( 'label' => 'Icons & arrows', 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         $this->slider( 'icon_size', 'Link icon size', '--cdn-icon-size', 8, 100, 18 );
@@ -148,6 +179,45 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
     private function header_logo( $image, $class ) {
         if ( ! empty( $image['id'] ) ) { echo wp_get_attachment_image( absint( $image['id'] ), 'full', false, array( 'class' => $class, 'alt' => '', 'aria-hidden' => 'true', 'loading' => 'eager' ) ); }
         elseif ( ! empty( $image['url'] ) ) { echo '<img class="' . esc_attr( $class ) . '" src="' . esc_url( $image['url'] ) . '" alt="" aria-hidden="true" loading="eager" />'; }
+    }
+    private function action_attributes( $link ) {
+        $url = esc_url( $link['url'] ?? '' );
+        if ( ! $url ) { return ''; }
+        $attrs = ' href="' . $url . '"';
+        if ( ! empty( $link['is_external'] ) ) { $attrs .= ' target="_blank"'; }
+        $rel = ! empty( $link['is_external'] ) ? 'noopener noreferrer' : '';
+        if ( ! empty( $link['nofollow'] ) ) { $rel .= ' nofollow'; }
+        if ( $rel ) { $attrs .= ' rel="' . esc_attr( trim( $rel ) ) . '"'; }
+        return $attrs;
+    }
+    private function header_actions( $s ) {
+        echo '<div class="cdn-header-actions">';
+        $cta = $this->action_attributes( $s['cta_link'] ?? array() );
+        if ( 'yes' === ( $s['cta_enabled'] ?? '' ) && $cta && ! empty( $s['cta_label'] ) ) {
+            echo '<a class="cdn-cta" data-mobile="' . ( 'yes' === ( $s['cta_mobile'] ?? 'yes' ) ? 'yes' : 'no' ) . '"' . $cta . '>' . esc_html( $s['cta_label'] ) . '</a>';
+        }
+        $popup = $this->action_attributes( $s['popup_link'] ?? array() );
+        if ( 'yes' === ( $s['popup_link_enabled'] ?? '' ) && $popup ) {
+            echo '<a class="cdn-popup-link"' . $popup . ' aria-label="' . esc_attr( $s['popup_label'] ?: 'Open menu' ) . '"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 9H36M4 20H36M4 31H36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></a>';
+        }
+        echo '</div>';
+        if ( ! empty( $s['phone_text'] ) || ! empty( $s['social_links'] ) ) {
+            echo '<div class="cdn-header-contact">';
+            if ( ! empty( $s['phone_text'] ) ) {
+                $phone = $this->action_attributes( $s['phone_link'] ?? array() );
+                echo $phone ? '<a class="cdn-phone"' . $phone . '>' : '<span class="cdn-phone">';
+                echo esc_html( $s['phone_text'] ) . ( $phone ? '</a>' : '</span>' );
+            }
+            echo '<div class="cdn-socials">';
+            foreach ( (array) ( $s['social_links'] ?? array() ) as $social ) {
+                $link = $this->action_attributes( $social['link'] ?? array() );
+                if ( ! $link || empty( $social['label'] ) || empty( $social['icon']['value'] ) ) { continue; }
+                echo '<a' . $link . ' aria-label="' . esc_attr( $social['label'] ) . '">';
+                $this->icon( $social['icon'], '', 'cdn-social-icon' );
+                echo '</a>';
+            }
+            echo '</div></div>';
+        }
     }
     private function row( $item, $has_children, $s, $icons, $prefix, $top = false, $view = false ) {
         $current = ! empty( $item->current );
@@ -192,6 +262,10 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
         $scroll_colors = 'yes' === ( $s['scroll_colors'] ?? '' ) ? 'yes' : 'no';
         $scroll_threshold = max( 0, min( 100000, (int) ( $s['scroll_threshold'] ?? 80 ) ) );
         $header = 'yes' === ( $s['header_enabled'] ?? '' );
+        $preset = in_array( $s['design_preset'] ?? '', array( 'transparent', 'normal', 'vertical' ), true ) ? $s['design_preset'] : '';
+        if ( ! $preset && ! empty( $s['preset_layout'] ) ) { $preset = 'vertical' === $s['preset_layout'] ? 'vertical' : 'normal'; }
+        $composed = $header && $preset;
+        $has_popup = 'yes' === ( $s['popup_link_enabled'] ?? '' ) && ! empty( $s['popup_link']['url'] ) && esc_url( $s['popup_link']['url'] );
         if ( $header ) {
             $scope = in_array( $s['header_scope'] ?? 'widget', array( 'widget', 'container', 'selector' ), true ) ? ( $s['header_scope'] ?? 'widget' ) : 'widget';
             $external = 'external' === ( $s['logo_location'] ?? '' );
@@ -203,7 +277,7 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
                     $external_data .= ' data-logo-' . $phase . '="' . esc_url( $url ) . '"';
                 }
             }
-            echo '<div class="cdn-header-shell" data-header-when-hidden="' . ( 'yes' === ( $s['header_when_hidden'] ?? 'yes' ) ? 'yes' : 'no' ) . '" data-header-scope="' . esc_attr( $scope ) . '" data-header-selector="' . esc_attr( $s['header_selector'] ?? '' ) . '" data-header-sticky="' . esc_attr( $s['header_sticky'] ?? 'yes' ) . '" data-sticky-start="' . esc_attr( $s['header_sticky_start'] ?? 'top' ) . '" data-header-offset="' . max( 0, min( 500, (int) ( $s['header_offset'] ?? 0 ) ) ) . '" data-header-z="' . max( 1, min( 2147483647, (int) ( $s['header_z_index'] ?? 1000 ) ) ) . '" data-overlay="' . esc_attr( $s['header_overlay'] ?? '' ) . '" data-transparent="' . esc_attr( $s['header_transparent'] ?? 'yes' ) . '" data-shrink="' . esc_attr( $s['header_shrink'] ?? 'yes' ) . '" data-logo-location="' . ( $external ? 'external' : 'internal' ) . '" data-logo-id="' . esc_attr( ltrim( trim( $s['logo_external_id'] ?? '' ), '#' ) ) . '"' . $external_data . '><div class="cdn-header-bar">';
+            echo '<div class="cdn-header-shell" data-preset="' . esc_attr( $preset ) . '" data-fill-viewport="' . esc_attr( $s['header_fill_viewport'] ?? '' ) . '" data-popup-link="' . ( $has_popup ? 'yes' : 'no' ) . '" data-header-when-hidden="' . ( 'yes' === ( $s['header_when_hidden'] ?? 'yes' ) ? 'yes' : 'no' ) . '" data-header-scope="' . esc_attr( $scope ) . '" data-header-selector="' . esc_attr( $s['header_selector'] ?? '' ) . '" data-header-sticky="' . esc_attr( $s['header_sticky'] ?? 'yes' ) . '" data-sticky-start="' . esc_attr( $s['header_sticky_start'] ?? 'top' ) . '" data-header-offset="' . max( 0, min( 500, (int) ( $s['header_offset'] ?? 0 ) ) ) . '" data-header-z="' . max( 1, min( 2147483647, (int) ( $s['header_z_index'] ?? 1000 ) ) ) . '" data-overlay="' . esc_attr( $s['header_overlay'] ?? '' ) . '" data-transparent="' . esc_attr( $s['header_transparent'] ?? 'yes' ) . '" data-shrink="' . esc_attr( $s['header_shrink'] ?? 'yes' ) . '" data-logo-location="' . ( $external ? 'external' : 'internal' ) . '" data-logo-id="' . esc_attr( ltrim( trim( $s['logo_external_id'] ?? '' ), '#' ) ) . '"' . $external_data . '><div class="cdn-header-bar">';
             $before = $s['logo_before'] ?? array(); $after = $s['logo_after'] ?? array();
             $has_before = ! empty( $before['id'] ) || ! empty( $before['url'] ); $has_after = ! empty( $after['id'] ) || ! empty( $after['url'] );
             if ( ! $external && ( $has_before || $has_after ) ) {
@@ -213,6 +287,7 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
                 echo '</a>';
             }
         }
+        if ( $composed ) { echo '<div class="cdn-menu-column">'; }
         echo '<nav class="cdn-nav" data-layout="' . esc_attr( $layout ) . '" aria-label="' . esc_attr( $s['label'] ?: 'Main navigation' ) . '" data-collapse="' . esc_attr( $collapse ) . '" data-breakpoint="' . $breakpoint . '" data-trigger="' . esc_attr( $s['open_on'] ) . '" data-align="' . esc_attr( $s['panel_align'] ) . '" data-scroll-colors="' . $scroll_colors . '" data-scroll-threshold="' . $scroll_threshold . '">';
         echo '<button class="cdn-mobile-toggle" type="button" aria-expanded="false" aria-controls="' . esc_attr( $prefix . 'root' ) . '">';
         $this->icon( $s['toggle_icon'] ?? array(), '☰' ); echo '<span>' . esc_html( $s['mobile_label'] ?: 'Menu' ) . '</span></button>';
@@ -244,6 +319,8 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
             echo '</li>';
         }
         echo '</ul></nav>';
+        if ( $header ) { $this->header_actions( $s ); }
+        if ( $composed ) { echo '</div>'; }
         if ( $header ) { echo '</div></div>'; }
     }
 }
