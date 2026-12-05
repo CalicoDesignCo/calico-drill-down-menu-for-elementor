@@ -144,7 +144,7 @@
       external?.update(scrolled);
       const background = !scrolled && shell.dataset.transparent === 'yes' ? 'transparent' : css.getPropertyValue('--cdn-header-bg-' + (scrolled ? 'after' : 'before')).trim() || '#FFFFFF';
       set('background-color', background); set('background-image','none');
-      set('min-height', css.getPropertyValue('--cdn-header-height-' + phase).trim() || (phase === 'after' ? '64px' : '96px'));
+      set('min-height', shell.dataset.fillViewport === 'yes' ? '100svh' : css.getPropertyValue('--cdn-header-height-' + phase).trim() || (phase === 'after' ? '64px' : '96px'));
       set('padding', css.getPropertyValue('--cdn-header-padding-' + phase).trim() || (phase === 'after' ? '8px 24px' : '16px 24px'));
     }
     function snapshot() {
@@ -409,6 +409,7 @@
       updateScrollColors();
       const wasMobile = nav.classList.contains('cdn-is-mobile');
       nav.classList.toggle('cdn-is-mobile', isMobile());
+      nav.closest('.cdn-header-shell')?.classList.toggle('cdn-header-mobile', isMobile());
       nav.classList.toggle('cdn-is-vertical', getComputedStyle(root).flexDirection === 'column');
       if (wasMobile !== isMobile()) {
         if (nav.contains(document.activeElement)) {
@@ -419,6 +420,7 @@
       states.forEach(state => resize(state));
     }
     listen(window, 'resize', () => { responsive(); headerController?.update(nav.classList.contains('cdn-scrolled'),true); });
+    listen(media, 'change', () => { responsive(); headerController?.update(nav.classList.contains('cdn-scrolled'),true); });
     const observer = new ResizeObserver(responsive);
     observer.observe(root);
     states.forEach(state => state.panels.forEach(panel => observer.observe(panel)));
