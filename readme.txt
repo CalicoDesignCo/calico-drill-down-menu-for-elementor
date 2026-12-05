@@ -4,7 +4,7 @@ Tags: elementor, navigation, menu, dropdown, icons
 Requires at least: 6.5
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,10 @@ Display an existing WordPress navigation menu using Elementor Free or Pro. Click
 9. Preview desktop and mobile and save your page/template.
 
 == Frequently Asked Questions ==
+
+= Can I keep the external logo sizing from Elementor? =
+Yes. Leave logo width and maximum height blank to retain the Elementor image sizing. Enter a value to override only that dimension; clear it to restore the original inline value or stylesheet sizing. The two dimensions and before/after states work independently. Logo swapping, header backgrounds and sticky positioning remain available without a size override. Internal logos retain their built-in size fallbacks.
+
 
 = How do I use the preset designs? =
 Under Content > Design presets, choose Transparent header, Normal header or Vertical mobile menu. Selecting a preset applies editable layout, typography, spacing, behavior and global color references once. Existing widgets default to Custom / keep current. Switching back to Custom retains the applied styling. Your WordPress menu, link icons, logos, external logo ID and destinations are preserved.
@@ -81,6 +85,12 @@ No. Hierarchy, labels, order, destinations, new-tab targets, and link relationsh
 Yes. WordPress checks stable releases from https://github.com/CalicoDesignCo/calico-drill-down-menu-for-elementor without a GitHub token. Use Dashboard > Updates > Check again. Drafts, prereleases and downgrades are ignored. Upload this updater-enabled release manually once if you installed local 0.1.0 or 0.2.0. Automatic-update scheduling stays under the administrator's control.
 
 == Changelog ==
+
+= 1.7.1 =
+* External logos retain Elementor sizing when width or maximum height is blank.
+* Apply explicit dimensions independently and restore the original property when cleared.
+* Preserve Elementor height, maximum width and object-fit during logo swapping.
+
 
 = 1.7.0 =
 * Add Transparent header, Normal header and Vertical mobile menu editable design presets.

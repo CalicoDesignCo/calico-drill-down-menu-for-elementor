@@ -1,6 +1,10 @@
 # Calico Drill Down Menu for Elementor
 
 
+## External logo sizing (1.7.1)
+
+Leave logo width or maximum height blank to preserve the existing Elementor image sizing. An explicit value overrides only that property; clearing it restores the original inline value or stylesheet sizing. Logo swapping and sticky/header effects work independently. Internal-logo fallback sizes remain unchanged.
+
 ## Design presets (1.7.0)
 
 Choose **Content > Design presets > Preset design**: Transparent header, Normal header, or Vertical mobile menu. Presets apply editable styling once and preserve your menu, logos, links and contact details. Colors connect to Elementor global palette slots. Existing widgets remain Custom.
@@ -74,6 +78,12 @@ PHP 7.4/8.3 isolated render checks and local Chrome interaction checks cover fiv
 Deactivate the plugin to stop its widget and updater. WordPress menus, media, and Elementor settings remain owned by WordPress/Elementor; the plugin creates no custom tables. Reinstall the prior saved package if rollback is needed.
 
 ## Changelog
+
+### 1.7.1
+
+- Make external-logo width and maximum height optional and independent.
+- Clear previous overrides when fields are cleared, preserving Elementor image styling.
+
 
 ### 1.7.0
 
