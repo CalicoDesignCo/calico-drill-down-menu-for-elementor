@@ -4,7 +4,7 @@ Tags: elementor, navigation, menu, dropdown, icons
 Requires at least: 6.5
 Requires PHP: 7.4
 Requires Plugins: elementor
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,17 @@ Display an existing WordPress navigation menu using Elementor Free or Pro. Click
 
 == Frequently Asked Questions ==
 
+= How do I use the preset designs? =
+Under Content > Design presets, choose Transparent header, Normal header or Vertical mobile menu. Selecting a preset applies editable layout, typography, spacing, behavior and global color references once. Existing widgets default to Custom / keep current. Switching back to Custom retains the applied styling. Your WordPress menu, link icons, logos, external logo ID and destinations are preserved.
+
+The two header presets use a compact 104px bar, 84px logo, horizontal links, a button and a separate popup icon. Transparent header overlays page content and changes its background and link colors after the shared scroll threshold. Use one header controller per surrounding Elementor header container; clear conflicting container styles or use This widget scope.
+
+Vertical mobile menu uses stacked full-row links, inline dropdowns, a large desktop logo and a smaller mobile logo, plus optional button, phone and social links. Put this widget inside your existing Elementor full-screen popup. Configure the popup's background, close button and slide-in entrance animation in Elementor. This preset does not create or replace a popup.
+
+Use Header & logos for your logo or external logo ID. Under Button, popup & contact, supply the button URL, Popup dynamic link, phone/contact details and social icons. Empty destinations do not render inactive buttons/icons. A configured separate popup icon replaces the horizontal menu on mobile; without one, the built-in mobile toggle stays available. Style > Button & contact styles controls action colors and button typography/padding. All normal navigation style controls remain available. Global palette links use the site's Primary, Secondary, Text and Accent slots; replace any color using Elementor's global picker. Background and white contrast colors remain editable.
+
+
+
 = How do I set up a shrinking sticky header and separate logos? =
 Enable Content > Header & logos > Enable header controls. Choose This widget for the built-in logo/menu bar, Elementor header container to control the surrounding Theme Builder header, or an ancestor CSS selector for a specific surrounding container. Enable this on one menu per container. Upload Logo before scroll and Logo after scroll; a single supplied image is used in both states. Set the logo link and accessible label.
 
@@ -70,6 +81,17 @@ No. Hierarchy, labels, order, destinations, new-tab targets, and link relationsh
 Yes. WordPress checks stable releases from https://github.com/CalicoDesignCo/calico-drill-down-menu-for-elementor without a GitHub token. Use Dashboard > Updates > Check again. Drafts, prereleases and downgrades are ignored. Upload this updater-enabled release manually once if you installed local 0.1.0 or 0.2.0. Automatic-update scheduling stays under the administrator's control.
 
 == Changelog ==
+
+= 1.7.0 =
+* Add Transparent header, Normal header and Vertical mobile menu editable design presets.
+* Add optional button, Elementor popup link, phone and social links.
+* Preserve content and logos while applying responsive preset styling and global palette links.
+* Include the prepared first-paint dropdown flash fix.
+
+
+= 1.6.1 =
+* Keep dropdowns closed in the initial CSS so delayed JavaScript cannot flash all submenu panels or expand the header.
+* Keep parent labels visible before initialization and preserve hover/focus access when JavaScript is unavailable.
 
 = 1.6.0 =
 * Keep header effects running when Elementor hides the menu widget on mobile/tablet. New Run header effects when menu is hidden option defaults on.

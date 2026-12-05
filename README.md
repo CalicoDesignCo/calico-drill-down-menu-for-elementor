@@ -1,5 +1,12 @@
 # Calico Drill Down Menu for Elementor
 
+
+## Design presets (1.7.0)
+
+Choose **Content > Design presets > Preset design**: Transparent header, Normal header, or Vertical mobile menu. Presets apply editable styling once and preserve your menu, logos, links and contact details. Colors connect to Elementor global palette slots. Existing widgets remain Custom.
+
+Set your logo under **Header & logos**, and optional button, popup URL, phone and social links under **Button, popup & contact**. The vertical preset belongs inside an existing Elementor full-screen popup; configure its background, close control and entrance animation in Elementor. Empty links stay hidden.
+
 A WordPress navigation widget for Elementor Free or Pro. Deeper menu levels slide into the same dropdown panel instead of opening another flyout.
 
 ## Features
@@ -67,6 +74,19 @@ PHP 7.4/8.3 isolated render checks and local Chrome interaction checks cover fiv
 Deactivate the plugin to stop its widget and updater. WordPress menus, media, and Elementor settings remain owned by WordPress/Elementor; the plugin creates no custom tables. Reinstall the prior saved package if rollback is needed.
 
 ## Changelog
+
+### 1.7.0
+
+- Add editable Transparent header, Normal header and Vertical mobile menu presets, using Elementor global colors.
+- Add optional button, popup link, phone and social icons while preserving existing menu, logo and destination settings.
+- Include the first-load dropdown flash fix.
+- Verified with WordPress 6.8.11, Elementor 4.3.5, PHP 7.4/8.3 and desktop/mobile browser regression tests.
+
+
+### 1.6.1
+
+- Close dropdowns from the initial stylesheet to prevent a flash of expanded submenu panels before JavaScript initializes.
+- Retain visible parent labels and a hover/focus fallback if JavaScript is unavailable.
 
 ### 1.6.0
 
