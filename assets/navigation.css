@@ -12,6 +12,26 @@
 .cdn-nav .cdn-row>.cdn-link,.cdn-nav .cdn-row>.cdn-next{background:transparent!important}
 .cdn-nav[data-scroll-colors=yes] .cdn-root>li>.cdn-row :is(.cdn-icon,.cdn-arrow),.cdn-nav[data-scroll-colors=yes] .cdn-mobile-toggle .cdn-arrow{color:inherit!important}
 .cdn-link .cdn-label{overflow-wrap:anywhere}
+/* Keep the line on the label so icons, arrows and row padding are excluded. */
+.cdn-root[data-underline]>li>.cdn-row .cdn-label{position:relative}
+.cdn-root[data-underline]>li>.cdn-row .cdn-label::after{
+ content:"";position:absolute;pointer-events:none;left:0;width:100%;
+ top:calc(100% + var(--cdn-line-offset,2px));height:var(--cdn-line-thickness,2px);
+ background-color:var(--cdn-line-color,currentColor);
+ transform:scaleX(0);transform-origin:left center;
+ transition:transform var(--cdn-line-duration,300ms) var(--cdn-line-easing,ease-in-out)
+}
+.cdn-root[data-draw=right]>li>.cdn-row .cdn-label::after{transform-origin:right center}
+.cdn-root[data-draw=none]>li>.cdn-row .cdn-label::after{transition:none}
+.cdn-root[data-underline~=open]>li.cdn-open>.cdn-row .cdn-label::after,
+.cdn-root[data-underline~=current]>li>.cdn-row.cdn-current .cdn-label::after,
+.cdn-root[data-underline~=hover]>li>.cdn-row :focus-visible .cdn-label::after{transform:scaleX(1)}
+@media(hover:hover){
+ .cdn-root[data-underline~=hover]>li>.cdn-row:hover .cdn-label::after{transform:scaleX(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .cdn-root[data-underline]>li>.cdn-row .cdn-label::after{transition:none}
+}
 .cdn-link-content{display:flex;align-items:center;gap:var(--cdn-icon-gap);min-width:0}
 .cdn-nav button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-transform:none;letter-spacing:inherit;box-shadow:none;margin:0;cursor:pointer;border-radius:inherit;line-height:1.4}
 .cdn-nav .cdn-next{display:flex;align-items:center;justify-content:center;padding:10px;min-width:44px;min-height:44px;flex-shrink:0}
