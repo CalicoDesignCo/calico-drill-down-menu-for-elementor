@@ -109,6 +109,9 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
                 $this->end_controls_tab();
             }
             $this->end_controls_tabs(); $this->end_controls_section();
+            if ( 'top' === $key ) {
+                $this->underline_controls();
+            }
         }
         $this->start_controls_section( 'scroll_style', array( 'label' => 'Scroll colors', 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         $this->add_control( 'scroll_colors', array( 'label' => 'Change colors on scroll', 'type' => \Elementor\Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => '', 'render_type' => 'template', 'description' => 'Change top-level link, icon, arrow and mobile-toggle colors for transparent headers. Dropdown panels retain their own styling.' ) );
@@ -162,6 +165,55 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
             $this->add_control( 'icon_color_' . $state, array( 'label' => ucfirst( $state ) . ' icon color', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .cdn-row' . $suffix . ' .cdn-icon' => 'color: {{VALUE}};' ) ) );
         }
         $this->add_control( 'arrow_color', array( 'label' => 'Arrow color', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .cdn-arrow' => 'color: {{VALUE}};' ) ) );
+        $this->end_controls_section();
+    }
+    private function underline_controls() {
+        $this->start_controls_section( 'style_underline', array(
+            'label' => 'Top-level underline', 'tab' => \Elementor\Controls_Manager::TAB_STYLE,
+        ) );
+        $this->add_control( 'underline_enabled', array(
+            'label' => 'Underline', 'type' => \Elementor\Controls_Manager::SWITCHER,
+            'return_value' => 'yes', 'default' => '',
+        ) );
+        $enabled = array( 'underline_enabled' => 'yes' );
+        $nav = '{{WRAPPER}} .cdn-nav';
+        foreach ( array( 'open' => 'Open dropdown', 'current' => 'Current page', 'hover' => 'Hover or keyboard focus' ) as $state => $label ) {
+            $this->add_control( 'underline_' . $state, array(
+                'label' => $label, 'type' => \Elementor\Controls_Manager::SWITCHER,
+                'return_value' => 'yes', 'default' => 'open' === $state ? 'yes' : '',
+                'condition' => $enabled,
+            ) );
+        }
+        $this->add_control( 'underline_color', array(
+            'label' => 'Line color', 'type' => \Elementor\Controls_Manager::COLOR,
+            'description' => 'Leave blank to follow the link text color.',
+            'condition' => $enabled, 'selectors' => array( $nav => '--cdn-line-color: {{VALUE}};' ),
+        ) );
+        foreach ( array( 'thickness' => array( 'Thickness', 1, 12, 2 ), 'offset' => array( 'Gap below label', 0, 30, 2 ) ) as $key => $field ) {
+            $this->add_responsive_control( 'underline_' . $key, array(
+                'label' => $field[0], 'type' => \Elementor\Controls_Manager::SLIDER,
+                'range' => array( 'px' => array( 'min' => $field[1], 'max' => $field[2] ) ),
+                'default' => array( 'unit' => 'px', 'size' => $field[3] ),
+                'condition' => $enabled, 'selectors' => array( $nav => '--cdn-line-' . $key . ': {{SIZE}}px;' ),
+            ) );
+        }
+        $this->add_control( 'underline_direction', array(
+            'label' => 'Draw animation', 'type' => \Elementor\Controls_Manager::SELECT,
+            'options' => array( 'left' => 'Left to right', 'right' => 'Right to left', 'none' => 'None' ),
+            'default' => 'left', 'condition' => $enabled,
+        ) );
+        $animated = $enabled + array( 'underline_direction!' => 'none' );
+        $this->add_control( 'underline_duration', array(
+            'label' => 'Duration (ms)', 'type' => \Elementor\Controls_Manager::NUMBER,
+            'min' => 0, 'max' => 3000, 'step' => 10, 'default' => 300,
+            'condition' => $animated, 'selectors' => array( $nav => '--cdn-line-duration: {{VALUE}}ms;' ),
+        ) );
+        $this->add_control( 'underline_easing', array(
+            'label' => 'Easing', 'type' => \Elementor\Controls_Manager::SELECT,
+            'options' => array( 'ease' => 'Ease', 'ease-in' => 'Ease in', 'ease-out' => 'Ease out', 'ease-in-out' => 'Ease in and out', 'linear' => 'Linear' ),
+            'default' => 'ease-in-out', 'condition' => $animated,
+            'selectors' => array( $nav => '--cdn-line-easing: {{VALUE}};' ),
+        ) );
         $this->end_controls_section();
     }
     private function slider( $id, $label, $var, $min, $max, $default ) {
@@ -291,7 +343,19 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
         echo '<nav class="cdn-nav" data-layout="' . esc_attr( $layout ) . '" aria-label="' . esc_attr( $s['label'] ?: 'Main navigation' ) . '" data-collapse="' . esc_attr( $collapse ) . '" data-breakpoint="' . $breakpoint . '" data-trigger="' . esc_attr( $s['open_on'] ) . '" data-align="' . esc_attr( $s['panel_align'] ) . '" data-scroll-colors="' . $scroll_colors . '" data-scroll-threshold="' . $scroll_threshold . '">';
         echo '<button class="cdn-mobile-toggle" type="button" aria-expanded="false" aria-controls="' . esc_attr( $prefix . 'root' ) . '">';
         $this->icon( $s['toggle_icon'] ?? array(), '☰' ); echo '<span>' . esc_html( $s['mobile_label'] ?: 'Menu' ) . '</span></button>';
-        echo '<ul class="cdn-root" id="' . esc_attr( $prefix . 'root' ) . '">';
+        $line = '';
+        if ( 'yes' === ( $s['underline_enabled'] ?? '' ) ) {
+            $states = array();
+            foreach ( array( 'open', 'current', 'hover' ) as $state ) {
+                if ( 'yes' === ( $s[ 'underline_' . $state ] ?? '' ) ) {
+                    $states[] = $state;
+                }
+            }
+            if ( $states ) {
+                $line = ' data-underline="' . implode( ' ', $states ) . '" data-draw="' . esc_attr( $s['underline_direction'] ?? 'left' ) . '"';
+            }
+        }
+        echo '<ul class="cdn-root" id="' . esc_attr( $prefix . 'root' ) . '"' . $line . '>';
         foreach ( $children[0] ?? array() as $item ) {
             echo '<li>'; $this->row( $item, ! empty( $children[ $item->ID ] ), $s, $icons, $prefix, true );
             if ( ! empty( $children[ $item->ID ] ) ) {
