@@ -1,5 +1,9 @@
 # Calico Drill Down Menu for Elementor
 
+## Top-level underline (1.8.0)
+
+Turn on **Style → Top-level underline → Underline**. The open dropdown is selected by default. Current page and Hover or keyboard focus can be enabled independently. Leave the color blank to follow the text. Choose thickness, gap, draw direction, duration and easing. The line retracts when the state ends. Choose None for an instant line. Reduced motion also skips animation.
+
 
 ## External logo sizing (1.7.1)
 
@@ -78,6 +82,10 @@ PHP 7.4/8.3 isolated render checks and local Chrome interaction checks cover fiv
 Deactivate the plugin to stop its widget and updater. WordPress menus, media, and Elementor settings remain owned by WordPress/Elementor; the plugin creates no custom tables. Reinstall the prior saved package if rollback is needed.
 
 ## Changelog
+
+### 1.8.0
+
+Added optional animated underlines for top-level labels, with independent triggers, responsive thickness and spacing, global or custom color, direction, duration and easing.
 
 ### 1.7.1
 
