@@ -83,6 +83,10 @@ Deactivate the plugin to stop its widget and updater. WordPress menus, media, an
 
 ## Changelog
 
+### 1.8.1
+
+Top-level submenu buttons now suppress theme focus outlines and shadows on click or tap by default. Keyboard focus, row borders and animated underlines are preserved.
+
 ### 1.8.0
 
 Added optional animated underlines for top-level labels, with independent triggers, responsive thickness and spacing, global or custom color, direction, duration and easing.
