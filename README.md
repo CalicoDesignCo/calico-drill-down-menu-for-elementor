@@ -83,6 +83,10 @@ Deactivate the plugin to stop its widget and updater. WordPress menus, media, an
 
 ## Changelog
 
+### 1.8.3
+
+Keep the full top-level underline visible above stacked and mobile submenu backgrounds, including layouts with zero padding and zero dropdown gap.
+
 ### 1.8.2
 
 Blank before and after colors now preserve Elementor container backgrounds independently. Clearing a color restores the container's styling. Custom and global colors refresh in the editor without scrolling. Transparent before scroll still takes precedence at the top. The built-in widget bar retains its white fallback.
