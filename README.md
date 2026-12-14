@@ -83,6 +83,10 @@ Deactivate the plugin to stop its widget and updater. WordPress menus, media, an
 
 ## Changelog
 
+### 1.8.2
+
+Blank before and after colors now preserve Elementor container backgrounds independently. Clearing a color restores the container's styling. Custom and global colors refresh in the editor without scrolling. Transparent before scroll still takes precedence at the top. The built-in widget bar retains its white fallback.
+
 ### 1.8.1
 
 Top-level submenu buttons now suppress theme focus outlines and shadows on click or tap by default. Keyboard focus, row borders and animated underlines are preserved.
