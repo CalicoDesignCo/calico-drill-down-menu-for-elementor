@@ -39,6 +39,11 @@
 .cdn-nav .cdn-parent>.cdn-arrow{margin-inline-start:auto}
 .cdn-nav .cdn-view-parent{font-weight:600}
 .cdn-nav :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+/* Suppress theme focus rings on pointer activation only. Keep keyboard focus visible. */
+.cdn-nav .cdn-root>li>.cdn-row>button[data-root-toggle]:focus:not(:focus-visible){
+ outline:none!important;
+ box-shadow:none!important
+}
 .cdn-nav :is(.cdn-icon,.cdn-arrow){display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--cdn-icon-size);line-height:1;width:1em;height:1em}
 .cdn-nav .cdn-arrow{font-size:var(--cdn-arrow-size)}
 .cdn-nav :is(.cdn-icon,.cdn-arrow) svg{width:1em;height:1em;fill:currentColor}
