@@ -23,6 +23,10 @@
 }
 .cdn-root[data-draw=right]>li>.cdn-row .cdn-label::after{transform-origin:right center}
 .cdn-root[data-draw=none]>li>.cdn-row .cdn-label::after{transition:none}
+/* A flush stacked panel can cover the line below a zero-padding label.
+   Keep the line above the panel's z-index of 999, scoped to its own item. */
+.cdn-nav:is(.cdn-is-vertical,.cdn-is-mobile) .cdn-root[data-underline]>li{isolation:isolate}
+.cdn-nav:is(.cdn-is-vertical,.cdn-is-mobile) .cdn-root[data-underline]>li>.cdn-row .cdn-label::after{z-index:1000}
 .cdn-root[data-underline~=open]>li.cdn-open>.cdn-row .cdn-label::after,
 .cdn-root[data-underline~=current]>li>.cdn-row.cdn-current .cdn-label::after,
 .cdn-root[data-underline~=hover]>li>.cdn-row :focus-visible .cdn-label::after{transform:scaleX(1)}
