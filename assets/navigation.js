@@ -151,13 +151,28 @@
       fixedProperties.forEach(restore); spacer.style.display = 'none';
       target.classList.remove('cdn-header-fixed'); fixed = false;
     }
+    let appliedBackground;
+    function backgroundFor(scrolled) {
+      if (!scrolled && shell.dataset.transparent === 'yes') return 'transparent';
+      const color = getComputedStyle(shell).getPropertyValue('--cdn-header-bg-' + (scrolled ? 'after' : 'before')).trim();
+      return color && CSS.supports('color',color) ? color : (target === bar ? '#FFFFFF' : '');
+    }
+    function applyBackground(color) {
+      if (color) {
+        set('background-color',color);
+        set('background-image','none');
+      } else {
+        restore('background-color');
+        restore('background-image');
+      }
+      appliedBackground = color;
+    }
     function skin(scrolled) {
       const css = getComputedStyle(shell);
       const phase = scrolled && shell.dataset.shrink === 'yes' ? 'after' : 'before';
       shell.classList.toggle('cdn-scrolled', scrolled);
       external?.update(scrolled);
-      const background = !scrolled && shell.dataset.transparent === 'yes' ? 'transparent' : css.getPropertyValue('--cdn-header-bg-' + (scrolled ? 'after' : 'before')).trim() || '#FFFFFF';
-      set('background-color', background); set('background-image','none');
+      applyBackground(backgroundFor(scrolled));
       set('min-height', shell.dataset.fillViewport === 'yes' ? '100svh' : css.getPropertyValue('--cdn-header-height-' + phase).trim() || (phase === 'after' ? '64px' : '96px'));
       set('padding', css.getPropertyValue('--cdn-header-padding-' + phase).trim() || (phase === 'after' ? '8px 24px' : '16px 24px'));
     }
@@ -217,11 +232,29 @@
     }, destroy() {
       if (!controller.active) return;
       controller.active = false; headerAnimation?.cancel(); logoAnimation?.cancel(); release();
+      clearInterval(editorTimer);
+      document.removeEventListener('load',stylesheetLoaded,true);
       Array.from(saved.keys()).forEach(restore);
       target.classList.remove('cdn-controlled-header'); delete target.dataset.cdnHeaderStyle;
       if (external) { external.image.removeEventListener('load',refreshLogo); external.destroy(); }
       spacer.remove(); overlay?.destroy(); headerOwners.delete(target);
     }};
+    // Elementor can update global colors through the CSSOM without rerendering
+    // the widget or firing a resize. Only the editor needs continuous checks.
+    function syncBackground() {
+      if (!controller.active || lastState === null || !shell.isConnected) return;
+      const color = backgroundFor(lastState);
+      if (color !== appliedBackground) {
+        headerAnimation?.cancel();
+        applyBackground(color);
+      }
+    }
+    function stylesheetLoaded(event) {
+      if (event.target.matches?.('link[rel="stylesheet"]')) syncBackground();
+    }
+    document.addEventListener('load',stylesheetLoaded,true);
+    const editorTimer = window.elementorFrontend?.isEditMode?.() || document.body.classList.contains('elementor-editor-active')
+      ? setInterval(syncBackground,200) : null;
     function refreshLogo() { if (controller.active && !lastState && !fixed) normalHeight = target.getBoundingClientRect().height; }
     external?.image.addEventListener('load',refreshLogo);
     headerOwners.set(target,controller);
