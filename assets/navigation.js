@@ -437,6 +437,10 @@
         // here collapses the stack under the pointer and cancels that click.
         // Let the sibling's click open it and close this menu together.
         if (!event.relatedTarget || state.movingFocus || nav.contains(event.relatedTarget)) return;
+        // Elementor can autofocus a popup close button after the first tap.
+        // Real outside presses and keyboard exits are handled separately.
+        if (nav.classList.contains('cdn-pointer-focus') &&
+            nav.closest('.elementor-popup-modal')?.contains(event.relatedTarget.closest?.('.dialog-close-button'))) return;
         setTimeout(() => { if (nav.isConnected && !state.movingFocus && !li.contains(document.activeElement)) close(state); }, 0);
       });
     });
