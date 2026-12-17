@@ -111,6 +111,7 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
             $this->end_controls_tabs(); $this->end_controls_section();
             if ( 'top' === $key ) {
                 $this->underline_controls();
+                $this->focus_controls();
             }
         }
         $this->start_controls_section( 'scroll_style', array( 'label' => 'Scroll colors', 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
@@ -166,6 +167,31 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
             $this->add_control( 'icon_color_' . $state, array( 'label' => ucfirst( $state ) . ' icon color', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .cdn-row' . $suffix . ' .cdn-icon' => 'color: {{VALUE}};' ) ) );
         }
         $this->add_control( 'arrow_color', array( 'label' => 'Arrow color', 'type' => \Elementor\Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .cdn-arrow' => 'color: {{VALUE}};' ) ) );
+        $this->end_controls_section();
+    }
+    private function focus_controls() {
+        $nav = '{{WRAPPER}} .cdn-nav';
+        $this->start_controls_section( 'style_focus', array(
+            'label' => 'Focus outline', 'tab' => \Elementor\Controls_Manager::TAB_STYLE,
+        ) );
+        $this->add_control( 'focus_style', array(
+            'label' => 'Keyboard outline style', 'type' => \Elementor\Controls_Manager::SELECT,
+            'description' => 'Applies to all menu levels, Back and the mobile toggle. Clicks and taps hide the outline automatically.',
+            'options' => array( 'solid' => 'Solid', 'dashed' => 'Dashed', 'dotted' => 'Dotted', 'double' => 'Double' ),
+            'default' => 'solid', 'selectors' => array( $nav => '--cdn-focus-style: {{VALUE}};' ),
+        ) );
+        $this->add_control( 'focus_color', array(
+            'label' => 'Color', 'type' => \Elementor\Controls_Manager::COLOR,
+            'description' => 'Leave blank to follow the menu text color.',
+            'selectors' => array( $nav => '--cdn-focus-color: {{VALUE}};' ),
+        ) );
+        foreach ( array( 'width' => array( 'Width (px)', 1, 12, 2 ), 'offset' => array( 'Offset (px)', -15, 15, -3 ) ) as $key => $field ) {
+            $this->add_control( 'focus_' . $key, array(
+                'label' => $field[0], 'type' => \Elementor\Controls_Manager::NUMBER,
+                'min' => $field[1], 'max' => $field[2], 'default' => $field[3],
+                'selectors' => array( $nav => '--cdn-focus-' . $key . ': {{VALUE}}px;' ),
+            ) );
+        }
         $this->end_controls_section();
     }
     private function underline_controls() {
