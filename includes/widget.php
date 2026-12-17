@@ -31,6 +31,11 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
         $this->add_control( 'breakpoint', array( 'label' => 'Custom mobile breakpoint (px)', 'type' => \Elementor\Controls_Manager::NUMBER, 'min' => 320, 'max' => 1600, 'default' => 767, 'condition' => array( 'collapse' => 'custom' ) ) );
         $this->add_control( 'mobile_label', array( 'label' => 'Mobile toggle label', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Menu' ) );
         $this->add_control( 'back_label', array( 'label' => 'Back label', 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Back' ) );
+        $this->add_control( 'show_back_parent_name', array(
+            'label' => 'Show parent menu name', 'type' => \Elementor\Controls_Manager::SWITCHER,
+            'return_value' => 'yes', 'default' => '',
+            'description' => 'Turn on to add the parent menu name after the Back label at every submenu level.',
+        ) );
         $this->add_control( 'duration', array( 'label' => 'Slide duration (ms)', 'type' => \Elementor\Controls_Manager::NUMBER, 'min' => 0, 'max' => 1000, 'default' => 260, 'selectors' => array( '{{WRAPPER}} .cdn-nav' => '--cdn-duration: {{VALUE}}ms;' ) ) );
         foreach ( array( 'forward' => 'Forward arrow', 'back' => 'Back arrow', 'toggle' => 'Mobile toggle icon' ) as $key => $label ) {
             $this->add_control( $key . '_icon', array( 'label' => $label, 'type' => \Elementor\Controls_Manager::ICONS ) );
@@ -393,7 +398,11 @@ class Calico_Drilldown_Navigation_Widget extends \Elementor\Widget_Base {
                     echo '<div class="cdn-panel" id="' . esc_attr( $prefix . $parent->ID ) . '" aria-label="' . esc_attr( $parent->title ) . '">';
                     if ( $parent->ID !== $item->ID ) {
                         echo '<button class="cdn-back" type="button">'; $this->icon( $s['back_icon'] ?? array(), '‹' );
-                        echo '<span>' . esc_html( ( $s['back_label'] ?: 'Back' ) . ' — ' . $parent->title ) . '</span></button>';
+                        $back_text = $s['back_label'] ?: 'Back';
+                        if ( 'yes' === ( $s['show_back_parent_name'] ?? '' ) ) {
+                            $back_text .= ' — ' . $parent->title;
+                        }
+                        echo '<span>' . esc_html( $back_text ) . '</span></button>';
                     }
                     echo '<ul>';
                     if ( ! empty( $parent->url ) && '#' !== trim( $parent->url ) ) {
