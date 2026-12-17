@@ -83,6 +83,10 @@ Deactivate the plugin to stop its widget and updater. WordPress menus, media, an
 
 ## Changelog
 
+### 1.8.4
+
+Clicks and taps automatically suppress focus outlines across all menu levels, Back and the built-in mobile toggle. Use **Style → Focus outline** to customize the keyboard indicator's style, color, width and offset. Existing borders and animated underlines stay independent.
+
 ### 1.8.3
 
 Keep the full top-level underline visible above stacked and mobile submenu backgrounds, including layouts with zero padding and zero dropdown gap.
