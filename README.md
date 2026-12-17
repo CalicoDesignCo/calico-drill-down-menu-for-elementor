@@ -83,6 +83,10 @@ Deactivate the plugin to stop its widget and updater. WordPress menus, media, an
 
 ## Changelog
 
+### 1.8.6
+
+Fixed a first-tap issue in Elementor popups. A dropdown now stays open when Elementor automatically focuses the popup close button. Outside taps, a second tap and keyboard navigation still close the dropdown.
+
 ### 1.8.5
 
 Back buttons show just the arrow and your Back label by default, including on existing menus. Enable **Content → Menu & behavior → Show parent menu name** to append the parent title at every submenu level.
