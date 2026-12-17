@@ -42,9 +42,15 @@
 .cdn-nav .cdn-parent{min-height:0;min-width:0;justify-content:flex-start;width:100%;padding:12px 16px;text-align:start;white-space:normal}
 .cdn-nav .cdn-parent>.cdn-arrow{margin-inline-start:auto}
 .cdn-nav .cdn-view-parent{font-weight:600}
-.cdn-nav :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:-3px}
-/* Suppress theme focus rings on pointer activation only. Keep keyboard focus visible. */
-.cdn-nav .cdn-root>li>.cdn-row>button[data-root-toggle]:focus:not(:focus-visible){
+.cdn-nav:not(.cdn-pointer-focus) :is(a,button):focus-visible{
+ outline:var(--cdn-focus-width,2px) var(--cdn-focus-style,solid) var(--cdn-focus-color,currentColor)!important;
+ outline-offset:var(--cdn-focus-offset,-3px)!important;
+ box-shadow:none!important
+}
+/* Programmatic focus on Back or the returning parent can match :focus-visible
+   even when the visitor used a pointer. Leave actual row borders intact. */
+.cdn-nav :is(a,button):focus:not(:focus-visible),
+.cdn-nav.cdn-pointer-focus :is(a,button):focus{
  outline:none!important;
  box-shadow:none!important
 }

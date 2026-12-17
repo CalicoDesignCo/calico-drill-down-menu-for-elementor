@@ -446,6 +446,12 @@
       if (!open) states.forEach(state => close(state));
     }
     listen(mobile, 'click', () => setMobile(!nav.classList.contains('cdn-mobile-open')));
+    // Keep pointer modality through the delayed drill-down focus transfer.
+    // Listen outside the menu too so tabbing back in restores the keyboard ring.
+    const keyboardFocus = () => nav.classList.remove('cdn-pointer-focus');
+    keyboardFocus();
+    listen(nav, 'pointerdown', () => nav.classList.add('cdn-pointer-focus'), {capture:true});
+    listen(document, 'keydown', keyboardFocus, {capture:true});
     listen(nav, 'keydown', event => {
       if (event.key === 'Escape' && isMobile() && nav.classList.contains('cdn-mobile-open')) { setMobile(false); mobile.focus(); }
     });
@@ -472,7 +478,7 @@
     observer.observe(root);
     states.forEach(state => state.panels.forEach(panel => observer.observe(panel)));
     instances.set(nav, {refresh: responsive, destroy() {
-      controller.abort(); observer.disconnect();
+      controller.abort(); observer.disconnect(); keyboardFocus();
       cancelAnimationFrame(scrollFrame);
       headerController?.destroy();
       states.forEach(state => { state.animation?.cancel(); close(state); state.animation?.cancel(); state.li.classList.remove('cdn-closing'); });
