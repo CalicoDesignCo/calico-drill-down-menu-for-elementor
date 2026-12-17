@@ -83,6 +83,10 @@ Deactivate the plugin to stop its widget and updater. WordPress menus, media, an
 
 ## Changelog
 
+### 1.8.5
+
+Back buttons show just the arrow and your Back label by default, including on existing menus. Enable **Content → Menu & behavior → Show parent menu name** to append the parent title at every submenu level.
+
 ### 1.8.4
 
 Clicks and taps automatically suppress focus outlines across all menu levels, Back and the built-in mobile toggle. Use **Style → Focus outline** to customize the keyboard indicator's style, color, width and offset. Existing borders and animated underlines stay independent.
